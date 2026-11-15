@@ -1,0 +1,86 @@
+#+title: whisper-correct.el: Remember recurring dictation corrections
+#+author: Paul D. Nelson
+
+* Overview
+
+=whisper-correct= remembers recurring transcription mistakes made by
+[[https://github.com/natrys/whisper.el][whisper.el]] and corrects them before insertion.  For example, =emax=
+becomes =Emacs=.  It provides a quick command to record corrections and
+a table for browsing, editing, and deleting them.
+
+Matches are literal whole words or phrases, ignoring case.  The saved
+replacement is inserted exactly, including its capitalization and any
+backslashes.  Replacements do not cascade into further replacements.
+Existing text in the destination buffer is left alone.
+
+* Installation
+
+Requires Emacs 29.1 or later and whisper.el 0.4 or later.  Install
+=whisper.el= and configure dictation normally.  For a local checkout:
+
+#+begin_src emacs-lisp
+(use-package whisper-correct
+  :ensure nil
+  :load-path "~/work/whisper-correct.el"
+  :commands (whisper-correct whisper-correct-add)
+  :hook (whisper-after-transcription . whisper-correct-transcription))
+#+end_src
+
+Alternatively, place =whisper-correct.el= on your =load-path= and use:
+
+#+begin_src emacs-lisp
+(autoload 'whisper-correct-transcription "whisper-correct")
+(add-hook 'whisper-after-transcription-hook #'whisper-correct-transcription -10)
+#+end_src
+
+A negative hook depth runs corrections before other formatting hooks.
+There is no global key binding or automatically enabled minor mode.
+
+* Usage
+
+=M-x whisper-correct-add= prompts for the misheard text and its
+replacement.  The active region or word at point supplies the initial
+misheard text.  Recording the same phrase again updates its replacement,
+ignoring capitalization.  An empty replacement removes matching text;
+the misheard phrase must be nonempty.
+
+=M-x whisper-correct= opens the corrections table:
+
+| Key | Action |
+|-----+--------|
+| =a= | Add a correction |
+| =RET=, =e= | Edit the replacement at point |
+| =d= | Delete the correction at point |
+| =g= | Refresh the table |
+| =q= | Close the table |
+
+The menu bar lists these actions too.  Changes save immediately and
+apply to subsequent transcriptions.  The initial correction is =emax= →
+=Emacs=; delete or edit it like any other rule.
+
+* Storage
+
+Rules use Emacs's built-in multisession storage and survive restarts.
+The default location is
+=~/.emacs.d/multisession/files/whisper-correct/=.  The package respects
+=multisession-directory= and =multisession-storage=.  Correction data
+belongs to the user's Emacs profile and is not part of this repository.
+
+* Development
+
+=make check= byte-compiles the source and runs ERT tests.  Point =DEPS=
+at the directory containing =whisper.el=, for example:
+
+#+begin_src sh
+make check DEPS="$HOME/.emacs.d/elpaca/builds/whisper"
+#+end_src
+
+Tests cover literal replacements, phrase precedence, case, word
+boundaries, non-cascading replacements, persistent updates and deletion,
+and insertion through Whisper's actual post-transcription pipeline.
+They use temporary data and do not record audio or transcribe it.
+=make clean= removes compiled files.  Set =EMACS= to choose an executable.
+
+* License
+
+GNU GPL version 3 or later; see [[file:COPYING][COPYING]].
