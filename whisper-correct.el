@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: t; -*-
-;;; whisper-correct.el --- Remember recurring dictation corrections
+;;; whisper-correct.el --- Remember recurring dictation corrections  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026  Paul D. Nelson
 
@@ -24,9 +23,18 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
-;; Add whisper-correct-transcription to whisper-after-transcription-hook.
-;; Use whisper-correct-add to remember a correction, and
-;; whisper-correct to browse, edit, or remove saved corrections.
+
+;; Remember recurring mistakes made by whisper.el's dictation and
+;; correct them before the text is inserted.  Enable with
+;;
+;;   (add-hook 'whisper-after-transcription-hook
+;;             #'whisper-correct-transcription -10)
+;;
+;; Use `whisper-correct-add' to remember a correction, defaulting to the
+;; region or the word at point, and `whisper-correct' to browse, edit or
+;; remove saved corrections.  Matches are whole words or phrases,
+;; ignoring case.  Corrections persist across sessions through Emacs's
+;; multisession storage.
 
 ;;; Code:
 

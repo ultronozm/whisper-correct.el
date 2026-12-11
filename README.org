@@ -16,23 +16,23 @@ Existing text in the destination buffer is left alone.
 * Installation
 
 Requires Emacs 29.1 or later and whisper.el 0.4 or later.  Install
-=whisper.el= and configure dictation normally.  For a local checkout:
+=whisper.el= and configure dictation normally.  Then install
+=whisper-correct= from this repository with your preferred package
+manager (=package-vc-install=, straight, Elpaca, ...), or place
+=whisper-correct.el= on your =load-path=, and add the corrections to
+Whisper's hook.  For example, with Elpaca:
 
 #+begin_src emacs-lisp
 (use-package whisper-correct
-  :ensure nil
-  :load-path "~/work/whisper-correct.el"
-  :commands (whisper-correct whisper-correct-add)
-  :hook (whisper-after-transcription . whisper-correct-transcription))
+  :ensure (:host github :repo "ultronozm/whisper-correct.el")
+  :defer t
+  :init
+  (add-hook 'whisper-after-transcription-hook
+            #'whisper-correct-transcription -10))
 #+end_src
 
-Alternatively, place =whisper-correct.el= on your =load-path= and use:
-
-#+begin_src emacs-lisp
-(autoload 'whisper-correct-transcription "whisper-correct")
-(add-hook 'whisper-after-transcription-hook #'whisper-correct-transcription -10)
-#+end_src
-
+Without a package manager, also add
+=(autoload 'whisper-correct-transcription "whisper-correct")=.
 A negative hook depth runs corrections before other formatting hooks.
 There is no global key binding or automatically enabled minor mode.
 

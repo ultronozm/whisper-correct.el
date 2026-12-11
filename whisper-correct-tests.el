@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: t; -*-
-;;; whisper-correct-tests.el --- Dictation correction tests
+;;; whisper-correct-tests.el --- Dictation correction tests  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026  Paul D. Nelson
 
